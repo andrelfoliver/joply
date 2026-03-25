@@ -1,0 +1,352 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { useAuthStore } from '../../store/authStore';
+import api from '../../utils/api';
+
+export default function Profile() {
+  const router = useRouter();
+  const { user, logout } = useAuthStore();
+
+  const handleLogout = async () => {
+    Alert.alert(
+      'Sair',
+      'Tem certeza que deseja sair?',
+      [
+        {
+          text: 'Cancelar',
+          style: 'cancel',
+        },
+        {
+          text: 'Sair',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await api.post('/auth/logout');
+              logout();
+              router.replace('/');
+            } catch (error) {
+              console.error('Error logging out:', error);
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const handleEditProfile = () => {
+    router.push('/onboarding');
+  };
+
+  if (!user) {
+    return null;
+  }
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Perfil</Text>
+        <TouchableOpacity onPress={handleLogout}>
+          <Ionicons name="log-out-outline" size={24} color="#EF4444" />
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* User Info */}
+        <View style={styles.userCard}>
+          {user.picture ? (
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>
+                {user.name.charAt(0).toUpperCase()}
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.avatar}>
+              <Ionicons name="person" size={32} color="#fff" />
+            </View>
+          )}
+          <Text style={styles.userName}>{user.name}</Text>
+          <Text style={styles.userEmail}>{user.email}</Text>
+          
+          {user.profile_completed ? (
+            <View style={styles.completeBadge}>
+              <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+              <Text style={styles.completeBadgeText}>Perfil Completo</Text>
+            </View>
+          ) : (
+            <View style={styles.incompleteBadge}>
+              <Ionicons name="alert-circle" size={16} color="#F59E0B" />
+              <Text style={styles.incompleteBadgeText}>Perfil Incompleto</Text>
+            </View>
+          )}
+        </View>
+
+        {/* Profile Details */}
+        {user.profile && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Informações Profissionais</Text>
+            
+            {user.profile.age && (
+              <View style={styles.infoRow}>
+                <Ionicons name="person-outline" size={20} color="#94A3B8" />
+                <View style={styles.infoContent}>
+                  <Text style={styles.infoLabel}>Idade</Text>
+                  <Text style={styles.infoValue}>{user.profile.age} anos</Text>
+                </View>
+              </View>
+            )}
+
+            {user.profile.country && (
+              <View style={styles.infoRow}>
+                <Ionicons name="globe-outline" size={20} color="#94A3B8" />
+                <View style={styles.infoContent}>
+                  <Text style={styles.infoLabel}>País</Text>
+                  <Text style={styles.infoValue}>{user.profile.country}</Text>
+                </View>
+              </View>
+            )}
+
+            {user.profile.area && (
+              <View style={styles.infoRow}>
+                <Ionicons name="briefcase-outline" size={20} color="#94A3B8" />
+                <View style={styles.infoContent}>
+                  <Text style={styles.infoLabel}>Área</Text>
+                  <Text style={styles.infoValue}>{user.profile.area}</Text>
+                </View>
+              </View>
+            )}
+
+            {user.profile.experience_years !== undefined && (
+              <View style={styles.infoRow}>
+                <Ionicons name="time-outline" size={20} color="#94A3B8" />
+                <View style={styles.infoContent}>
+                  <Text style={styles.infoLabel}>Experiência</Text>
+                  <Text style={styles.infoValue}>
+                    {user.profile.experience_years} anos
+                  </Text>
+                </View>
+              </View>
+            )}
+
+            {user.profile.english_level && (
+              <View style={styles.infoRow}>
+                <Ionicons name="language-outline" size={20} color="#94A3B8" />
+                <View style={styles.infoContent}>
+                  <Text style={styles.infoLabel}>Inglês</Text>
+                  <Text style={styles.infoValue}>{user.profile.english_level}</Text>
+                </View>
+              </View>
+            )}
+
+            {user.profile.immigration_status && (
+              <View style={styles.infoRow}>
+                <Ionicons name="airplane-outline" size={20} color="#94A3B8" />
+                <View style={styles.infoContent}>
+                  <Text style={styles.infoLabel}>Status de Imigração</Text>
+                  <Text style={styles.infoValue}>
+                    {user.profile.immigration_status}
+                  </Text>
+                </View>
+              </View>
+            )}
+
+            {user.profile.availability && (
+              <View style={styles.infoRow}>
+                <Ionicons name="calendar-outline" size={20} color="#94A3B8" />
+                <View style={styles.infoContent}>
+                  <Text style={styles.infoLabel}>Disponibilidade</Text>
+                  <Text style={styles.infoValue}>{user.profile.availability}</Text>
+                </View>
+              </View>
+            )}
+
+            {user.profile.resume_base64 && (
+              <View style={styles.infoRow}>
+                <Ionicons name="document-text-outline" size={20} color="#94A3B8" />
+                <View style={styles.infoContent}>
+                  <Text style={styles.infoLabel}>Currículo</Text>
+                  <Text style={styles.infoValue}>✓ Enviado</Text>
+                </View>
+              </View>
+            )}
+          </View>
+        )}
+
+        {/* Actions */}
+        <View style={styles.section}>
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={handleEditProfile}
+          >
+            <Ionicons name="create-outline" size={20} color="#6366F1" />
+            <Text style={styles.actionButtonText}>Editar Perfil</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* App Info */}
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>🇨🇦 Joply v1.0.0</Text>
+          <Text style={styles.footerText}>Seu caminho ao PR começa aqui</Text>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#0F172A',
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingTop: 60,
+    paddingBottom: 24,
+  },
+  headerTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: 24,
+    paddingBottom: 40,
+  },
+  userCard: {
+    backgroundColor: '#1E293B',
+    borderRadius: 16,
+    padding: 24,
+    alignItems: 'center',
+    marginBottom: 24,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  avatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#6366F1',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  avatarText: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  userName: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 4,
+  },
+  userEmail: {
+    fontSize: 14,
+    color: '#94A3B8',
+    marginBottom: 12,
+  },
+  completeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#064E3B',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+  },
+  completeBadgeText: {
+    color: '#10B981',
+    fontSize: 12,
+    fontWeight: '600',
+    marginLeft: 4,
+  },
+  incompleteBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#78350F',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+  },
+  incompleteBadgeText: {
+    color: '#F59E0B',
+    fontSize: 12,
+    fontWeight: '600',
+    marginLeft: 4,
+  },
+  section: {
+    marginBottom: 24,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#fff',
+    marginBottom: 16,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1E293B',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  infoContent: {
+    marginLeft: 12,
+    flex: 1,
+  },
+  infoLabel: {
+    fontSize: 12,
+    color: '#94A3B8',
+    marginBottom: 2,
+  },
+  infoValue: {
+    fontSize: 16,
+    color: '#fff',
+    fontWeight: '500',
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#1E293B',
+    borderWidth: 1,
+    borderColor: '#6366F1',
+    borderRadius: 12,
+    padding: 16,
+  },
+  actionButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#6366F1',
+    marginLeft: 8,
+  },
+  footer: {
+    alignItems: 'center',
+    paddingTop: 24,
+  },
+  footerText: {
+    fontSize: 12,
+    color: '#64748B',
+    marginBottom: 4,
+  },
+});
