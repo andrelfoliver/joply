@@ -9,47 +9,27 @@ import {
   PanResponder,
   Dimensions,
   ScrollView,
-  Image,
   ImageBackground,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useAuthStore } from '../../store/authStore';
 import api from '../../utils/api';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const SWIPE_THRESHOLD = 120;
 
-interface Job {
-  job_id: string;
-  company_name: string;
-  title: string;
-  location: string;
-  province: string;
-  salary: string;
-  description: string;
-  sponsorship: boolean;
-  noc_code?: string;
-  clb_required?: string;
-  stream_type?: string;
-  area: string;
-}
-
-interface JobWithScore {
-  job: Job;
-  compatibility_score: number;
-}
-
 // Map areas to professional images
 const getJobImage = (area: string) => {
   const imageMap: { [key: string]: string } = {
-    'Saúde': 'https://images.pexels.com/photos/5722166/pexels-photo-5722166.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
-    'Construção': 'https://images.pexels.com/photos/8159/pexels-photo.jpg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
-    'TI / Dados': 'https://images.unsplash.com/photo-1551434678-e076c223a692?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzV8MHwxfHNlYXJjaHw0fHxzb2Z0d2FyZSUyMGRldmVsb3BlcnxlbnwwfHx8fDE3NzQ1MjYwMDZ8MA&ixlib=rb-4.1.0&q=85',
-    'Educação (ECE)': 'https://images.pexels.com/photos/3727513/pexels-photo-3727513.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
-    'Hospitalidade': 'https://images.pexels.com/photos/3727513/pexels-photo-3727513.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
-    'Engenharia': 'https://images.pexels.com/photos/8159/pexels-photo.jpg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
+    'Saúde': 'https://images.pexels.com/photos/5722166/pexels-photo-5722166.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'Construção': 'https://images.pexels.com/photos/8159/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=800',
+    'TI / Dados': 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=800&q=80',
+    'Educação (ECE)': 'https://images.pexels.com/photos/3727513/pexels-photo-3727513.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'Hospitalidade': 'https://images.pexels.com/photos/3727513/pexels-photo-3727513.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'Engenharia': 'https://images.pexels.com/photos/8159/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=800',
   };
-  return imageMap[area] || 'https://images.pexels.com/photos/3727513/pexels-photo-3727513.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940';
+  return imageMap[area] || 'https://images.pexels.com/photos/3727513/pexels-photo-3727513.jpeg?auto=compress&cs=tinysrgb&w=800';
 };
 
 export default function Feed() {
@@ -58,8 +38,6 @@ export default function Feed() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
-    area: '',
-    province: '',
     sponsorship: true,
   });
   const [showFilters, setShowFilters] = useState(false);
@@ -91,8 +69,6 @@ export default function Feed() {
     try {
       setLoading(true);
       const params: any = {};
-      if (filters.area) params.area = filters.area;
-      if (filters.province) params.province = filters.province;
       if (filters.sponsorship !== null) params.sponsorship = filters.sponsorship;
 
       const response = await api.get('/jobs/feed/next', { params });
@@ -119,7 +95,6 @@ export default function Feed() {
       setCurrentIndex(currentIndex + 1);
       position.setValue({ x: 0, y: 0 });
 
-      // Load more jobs if running low
       if (currentIndex >= jobs.length - 2) {
         loadJobs();
       }
@@ -136,23 +111,16 @@ export default function Feed() {
       },
       onPanResponderRelease: (_, gesture) => {
         if (gesture.dx > SWIPE_THRESHOLD) {
-          // Swipe right - interested
           Animated.spring(position, {
             toValue: { x: SCREEN_WIDTH + 100, y: gesture.dy },
             useNativeDriver: false,
-          }).start(() => {
-            handleSwipe('interested');
-          });
+          }).start(() => handleSwipe('interested'));
         } else if (gesture.dx < -SWIPE_THRESHOLD) {
-          // Swipe left - passed
           Animated.spring(position, {
             toValue: { x: -SCREEN_WIDTH - 100, y: gesture.dy },
             useNativeDriver: false,
-          }).start(() => {
-            handleSwipe('passed');
-          });
+          }).start(() => handleSwipe('passed'));
         } else {
-          // Return to center
           Animated.spring(position, {
             toValue: { x: 0, y: 0 },
             friction: 4,
@@ -185,13 +153,8 @@ export default function Feed() {
         <View style={styles.emptyState}>
           <Ionicons name="briefcase-outline" size={64} color="#64748B" />
           <Text style={styles.emptyTitle}>Sem vagas disponíveis</Text>
-          <Text style={styles.emptyText}>
-            Ajuste seus filtros ou volte mais tarde
-          </Text>
-          <TouchableOpacity
-            style={styles.reloadButton}
-            onPress={loadJobs}
-          >
+          <Text style={styles.emptyText}>Ajuste seus filtros ou volte mais tarde</Text>
+          <TouchableOpacity style={styles.reloadButton} onPress={loadJobs}>
             <Text style={styles.reloadButtonText}>Recarregar</Text>
           </TouchableOpacity>
         </View>
@@ -215,8 +178,9 @@ export default function Feed() {
         <View style={styles.filtersPanel}>
           <TouchableOpacity
             style={[styles.filterChip, filters.sponsorship && styles.filterChipActive]}
-            onPress={() => setFilters({ ...filters, sponsorship: !filters.sponsorship })}
+            onPress={() => setFilters({ sponsorship: !filters.sponsorship })}
           >
+            <Ionicons name="shield-checkmark" size={16} color={filters.sponsorship ? "#fff" : "#94A3B8"} />
             <Text style={[styles.filterChipText, filters.sponsorship && styles.filterChipTextActive]}>
               Sponsorship
             </Text>
@@ -238,100 +202,112 @@ export default function Feed() {
             },
           ]}
         >
-          {/* Like/Nope Labels */}
-          <Animated.View
-            style={[
-              styles.likeLabel,
-              { opacity: likeOpacity },
-            ]}
+          {/* Background Image */}
+          <ImageBackground
+            source={{ uri: getJobImage(currentJob.job.area) }}
+            style={styles.cardImage}
+            resizeMode=\"cover\"
           >
-            <Text style={styles.likeLabelText}>❤️ INTERESSADO</Text>
-          </Animated.View>
-          <Animated.View
-            style={[
-              styles.nopeLabel,
-              { opacity: nopeOpacity },
-            ]}
-          >
-            <Text style={styles.nopeLabelText}>✕ PASSAR</Text>
-          </Animated.View>
-
-          {/* Compatibility Badge */}
-          <View style={styles.compatibilityBadge}>
-            <Text style={styles.compatibilityText}>
-              {currentJob.compatibility_score}% compatível
-            </Text>
-          </View>
-
-          {/* Company Badge */}
-          <View style={styles.companyBadge}>
-            <Text style={styles.companyInitials}>
-              {currentJob.job.company_name.substring(0, 2).toUpperCase()}
-            </Text>
-          </View>
-
-          <ScrollView style={styles.cardContent} showsVerticalScrollIndicator={false}>
-            {currentJob.job.sponsorship && (
-              <View style={styles.sponsorshipBadge}>
-                <Ionicons name="checkmark-circle" size={16} color="#10B981" />
-                <Text style={styles.sponsorshipText}>Patrocínio Confirmado</Text>
-              </View>
-            )}
-
-            <Text style={styles.jobTitle}>{currentJob.job.title}</Text>
-            <Text style={styles.companyName}>{currentJob.job.company_name}</Text>
+            {/* Dark Gradient Overlay */}
+            <LinearGradient
+              colors={['rgba(0,0,0,0.3)', 'rgba(0,0,0,0.8)']}
+              style={styles.gradientOverlay}
+            />
             
-            <View style={styles.jobDetails}>
-              <View style={styles.detailRow}>
-                <Ionicons name="location" size={16} color="#94A3B8" />
-                <Text style={styles.detailText}>
-                  {currentJob.job.location}, {currentJob.job.province}
-                </Text>
+            {/* Swipe Labels */}
+            <Animated.View style={[styles.likeLabel, { opacity: likeOpacity }]}>
+              <View style={styles.labelBadge}>
+                <Ionicons name=\"checkmark-circle\" size={24} color=\"#10B981\" />
+                <Text style={styles.likeLabelText}>INTERESSADO</Text>
               </View>
-              <View style={styles.detailRow}>
-                <Ionicons name="cash" size={16} color="#94A3B8" />
-                <Text style={styles.detailText}>{currentJob.job.salary}</Text>
+            </Animated.View>
+            <Animated.View style={[styles.nopeLabel, { opacity: nopeOpacity }]}>
+              <View style={styles.labelBadge}>
+                <Ionicons name=\"close-circle\" size={24} color=\"#EF4444\" />
+                <Text style={styles.nopeLabelText}>PASSAR</Text>
               </View>
-              <View style={styles.detailRow}>
-                <Ionicons name="briefcase" size={16} color="#94A3B8" />
-                <Text style={styles.detailText}>{currentJob.job.area}</Text>
+            </Animated.View>
+
+            {/* Top Info */}
+            <View style={styles.topInfo}>
+              <View style={styles.compatibilityBadge}>
+                <Ionicons name=\"analytics\" size={14} color=\"#fff\" />
+                <Text style={styles.compatibilityText}>{currentJob.compatibility_score}%</Text>
               </View>
+              {currentJob.job.sponsorship && (
+                <View style={styles.sponsorshipBadge}>
+                  <Ionicons name=\"shield-checkmark\" size={14} color=\"#10B981\" />
+                  <Text style={styles.sponsorshipBadgeText}>Patrocínio</Text>
+                </View>
+              )}
             </View>
 
-            {currentJob.job.noc_code && (
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>NOC:</Text>
-                <Text style={styles.infoValue}>{currentJob.job.noc_code}</Text>
-              </View>
-            )}
-            {currentJob.job.clb_required && (
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Inglês:</Text>
-                <Text style={styles.infoValue}>{currentJob.job.clb_required}+</Text>
-              </View>
-            )}
-            {currentJob.job.stream_type && (
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Stream:</Text>
-                <Text style={styles.infoValue}>{currentJob.job.stream_type}</Text>
-              </View>
-            )}
+            {/* Content */}
+            <View style={styles.cardContentWrapper}>
+              <ScrollView 
+                style={styles.cardContent}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.scrollContent}
+              >
+                <Text style={styles.jobTitle}>{currentJob.job.title}</Text>
+                <Text style={styles.companyName}>{currentJob.job.company_name}</Text>
+                
+                <View style={styles.quickInfo}>
+                  <View style={styles.infoChip}>
+                    <Ionicons name=\"location-outline\" size={14} color=\"#94A3B8\" />
+                    <Text style={styles.infoChipText}>{currentJob.job.location}, {currentJob.job.province}</Text>
+                  </View>
+                  <View style={styles.infoChip}>
+                    <Ionicons name=\"cash-outline\" size={14} color=\"#94A3B8\" />
+                    <Text style={styles.infoChipText}>{currentJob.job.salary}</Text>
+                  </View>
+                  <View style={styles.infoChip}>
+                    <Ionicons name=\"briefcase-outline\" size={14} color=\"#94A3B8\" />
+                    <Text style={styles.infoChipText}>{currentJob.job.area}</Text>
+                  </View>
+                </View>
 
-            <Text style={styles.descriptionTitle}>Descrição</Text>
-            <Text style={styles.description}>{currentJob.job.description}</Text>
-          </ScrollView>
+                {(currentJob.job.noc_code || currentJob.job.clb_required || currentJob.job.stream_type) && (
+                  <View style={styles.requirementsSection}>
+                    {currentJob.job.noc_code && (
+                      <View style={styles.requirementChip}>
+                        <Text style={styles.requirementLabel}>NOC</Text>
+                        <Text style={styles.requirementValue}>{currentJob.job.noc_code}</Text>
+                      </View>
+                    )}
+                    {currentJob.job.clb_required && (
+                      <View style={styles.requirementChip}>
+                        <Text style={styles.requirementLabel}>Inglês</Text>
+                        <Text style={styles.requirementValue}>{currentJob.job.clb_required}+</Text>
+                      </View>
+                    )}
+                    {currentJob.job.stream_type && (
+                      <View style={styles.requirementChip}>
+                        <Text style={styles.requirementLabel}>Stream</Text>
+                        <Text style={styles.requirementValue}>{currentJob.job.stream_type}</Text>
+                      </View>
+                    )}
+                  </View>
+                )}
+
+                <Text style={styles.descriptionTitle}>Sobre a vaga</Text>
+                <Text style={styles.description}>{currentJob.job.description}</Text>
+              </ScrollView>
+            </View>
+          </ImageBackground>
         </Animated.View>
 
-        {/* Next card preview - hidden behind current card */}
+        {/* Next card preview */}
         {jobs[currentIndex + 1] && (
-          <View style={[styles.card, styles.nextCard]} pointerEvents="none">
+          <View style={[styles.card, styles.nextCard]} pointerEvents=\"none\">
             <View style={styles.nextCardContent}>
-              <Text style={styles.nextCardTitle}>Próxima vaga</Text>
+              <Ionicons name=\"document-text-outline\" size={32} color=\"#64748B\" />
             </View>
           </View>
         )}
       </View>
 
+      {/* Action Buttons */}
       <View style={styles.actions}>
         <TouchableOpacity
           style={styles.actionButtonNo}
@@ -341,8 +317,9 @@ export default function Feed() {
               useNativeDriver: false,
             }).start(() => handleSwipe('passed'));
           }}
+          activeOpacity={0.7}
         >
-          <Ionicons name="close" size={32} color="#EF4444" />
+          <Ionicons name=\"close\" size={28} color=\"#EF4444\" />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -353,8 +330,10 @@ export default function Feed() {
               useNativeDriver: false,
             }).start(() => handleSwipe('interested'));
           }}
+          activeOpacity={0.7}
         >
-          <Ionicons name="heart" size={32} color="#fff" />
+          <Ionicons name=\"bookmark\" size={24} color=\"#fff\" />
+          <Text style={styles.actionButtonText}>Salvar Vaga</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -364,7 +343,7 @@ export default function Feed() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#0A0E27',
   },
   header: {
     flexDirection: 'row',
@@ -376,8 +355,9 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 24,
-    fontWeight: 'bold',
+    fontWeight: '800',
     color: '#fff',
+    letterSpacing: -0.5,
   },
   headerRight: {
     flexDirection: 'row',
@@ -387,6 +367,7 @@ const styles = StyleSheet.create({
   jobCount: {
     fontSize: 14,
     color: '#94A3B8',
+    fontWeight: '600',
   },
   filtersPanel: {
     paddingHorizontal: 24,
@@ -395,12 +376,15 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   filterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#1E293B',
     borderWidth: 1,
     borderColor: '#334155',
     paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+    paddingVertical: 10,
+    borderRadius: 24,
+    gap: 6,
   },
   filterChipActive: {
     backgroundColor: '#6366F1',
@@ -409,25 +393,35 @@ const styles = StyleSheet.create({
   filterChipText: {
     fontSize: 14,
     color: '#94A3B8',
+    fontWeight: '600',
   },
   filterChipTextActive: {
     color: '#fff',
-    fontWeight: '600',
   },
   cardContainer: {
     flex: 1,
     paddingHorizontal: 16,
+    marginBottom: 16,
   },
   card: {
     position: 'absolute',
     width: SCREEN_WIDTH - 32,
-    height: '85%',
-    backgroundColor: '#1E293B',
-    borderRadius: 16,
+    height: '90%',
+    borderRadius: 24,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#334155',
+    backgroundColor: '#1E293B',
     zIndex: 10,
+  },
+  cardImage: {
+    flex: 1,
+    width: '100%',
+  },
+  gradientOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   nextCard: {
     top: 10,
@@ -439,155 +433,172 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
-  },
-  nextCardTitle: {
-    fontSize: 16,
-    color: '#64748B',
-    fontWeight: '600',
   },
   likeLabel: {
     position: 'absolute',
-    top: 50,
-    left: 40,
+    top: 60,
+    left: 24,
     zIndex: 1000,
-    borderWidth: 4,
-    borderColor: '#10B981',
-    borderRadius: 8,
-    padding: 8,
-    transform: [{ rotate: '-30deg' }],
-  },
-  likeLabelText: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#10B981',
   },
   nopeLabel: {
     position: 'absolute',
-    top: 50,
-    right: 40,
+    top: 60,
+    right: 24,
     zIndex: 1000,
-    borderWidth: 4,
-    borderColor: '#EF4444',
-    borderRadius: 8,
-    padding: 8,
-    transform: [{ rotate: '30deg' }],
+  },
+  labelBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.8)',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 24,
+    gap: 8,
+  },
+  likeLabelText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#10B981',
+    letterSpacing: 0.5,
   },
   nopeLabelText: {
-    fontSize: 32,
-    fontWeight: 'bold',
+    fontSize: 14,
+    fontWeight: '800',
     color: '#EF4444',
+    letterSpacing: 0.5,
+  },
+  topInfo: {
+    position: 'absolute',
+    top: 24,
+    left: 24,
+    right: 24,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    zIndex: 100,
   },
   compatibilityBadge: {
-    position: 'absolute',
-    top: 16,
-    right: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#6366F1',
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 8,
     borderRadius: 20,
-    zIndex: 10,
+    gap: 6,
   },
   compatibilityText: {
     color: '#fff',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  companyBadge: {
-    position: 'absolute',
-    top: 16,
-    left: 16,
-    width: 48,
-    height: 48,
-    backgroundColor: '#334155',
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 10,
-  },
-  companyInitials: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  cardContent: {
-    flex: 1,
-    padding: 24,
-    paddingTop: 80,
+    fontSize: 13,
+    fontWeight: '700',
   },
   sponsorshipBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#064E3B',
+    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+    borderWidth: 1,
+    borderColor: '#10B981',
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
-    alignSelf: 'flex-start',
-    marginBottom: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    gap: 6,
   },
-  sponsorshipText: {
+  sponsorshipBadgeText: {
     color: '#10B981',
-    fontSize: 12,
-    fontWeight: '600',
-    marginLeft: 4,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  cardContentWrapper: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    maxHeight: '60%',
+  },
+  cardContent: {
+    flex: 1,
+  },
+  scrollContent: {
+    padding: 24,
+    paddingBottom: 32,
   },
   jobTitle: {
     fontSize: 28,
-    fontWeight: 'bold',
+    fontWeight: '800',
     color: '#fff',
     marginBottom: 8,
+    letterSpacing: -0.5,
   },
   companyName: {
-    fontSize: 18,
+    fontSize: 16,
     color: '#94A3B8',
-    marginBottom: 24,
+    fontWeight: '600',
+    marginBottom: 20,
   },
-  jobDetails: {
-    marginBottom: 24,
+  quickInfo: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 20,
   },
-  detailRow: {
+  infoChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    backgroundColor: 'rgba(30, 41, 59, 0.9)',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 16,
+    gap: 6,
+    borderWidth: 1,
+    borderColor: '#334155',
   },
-  detailText: {
-    fontSize: 14,
-    color: '#E2E8F0',
-    marginLeft: 8,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  infoLabel: {
-    fontSize: 14,
-    color: '#94A3B8',
-    marginRight: 8,
-  },
-  infoValue: {
-    fontSize: 14,
+  infoChipText: {
+    fontSize: 12,
     color: '#E2E8F0',
     fontWeight: '600',
+  },
+  requirementsSection: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 20,
+  },
+  requirementChip: {
+    backgroundColor: 'rgba(99, 102, 241, 0.2)',
+    borderWidth: 1,
+    borderColor: '#6366F1',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+  },
+  requirementLabel: {
+    fontSize: 10,
+    color: '#94A3B8',
+    fontWeight: '600',
+    marginBottom: 2,
+  },
+  requirementValue: {
+    fontSize: 13,
+    color: '#fff',
+    fontWeight: '700',
   },
   descriptionTitle: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#fff',
-    marginTop: 24,
     marginBottom: 12,
   },
   description: {
     fontSize: 14,
-    color: '#94A3B8',
-    lineHeight: 20,
+    color: '#CBD5E1',
+    lineHeight: 22,
+    fontWeight: '400',
   },
   actions: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 20,
-    gap: 24,
+    paddingVertical: 24,
+    paddingHorizontal: 24,
+    gap: 16,
   },
   actionButtonNo: {
     width: 64,
@@ -600,12 +611,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actionButtonYes: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    flex: 1,
+    height: 64,
+    borderRadius: 32,
     backgroundColor: '#6366F1',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
+  },
+  actionButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   emptyState: {
     flex: 1,
@@ -615,7 +634,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 20,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#fff',
     marginTop: 16,
     marginBottom: 8,
@@ -630,11 +649,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#6366F1',
     paddingHorizontal: 24,
     paddingVertical: 12,
-    borderRadius: 8,
+    borderRadius: 24,
   },
   reloadButtonText: {
     color: '#fff',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 });
