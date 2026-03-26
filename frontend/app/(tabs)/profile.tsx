@@ -36,29 +36,23 @@ export default function Profile() {
   };
 
   const handleLogout = async () => {
-    Alert.alert(
-      'Sair',
-      'Tem certeza que deseja sair?',
-      [
-        {
-          text: 'Cancelar',
-          style: 'cancel',
-        },
-        {
-          text: 'Sair',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await api.post('/auth/logout');
-              logout();
-              router.replace('/');
-            } catch (error) {
-              console.error('Error logging out:', error);
-            }
-          },
-        },
-      ]
-    );
+    try {
+      setLoading(true);
+      await api.post('/auth/logout');
+      logout();
+      // Clear any cached data
+      setUser(null);
+      // Navigate to home
+      router.replace('/');
+    } catch (error) {
+      console.error('Error logging out:', error);
+      // Even if API fails, logout locally
+      logout();
+      setUser(null);
+      router.replace('/');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleEditProfile = () => {
