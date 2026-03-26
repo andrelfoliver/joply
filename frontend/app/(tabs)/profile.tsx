@@ -100,15 +100,20 @@ export default function Profile() {
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Perfil</Text>
         <TouchableOpacity 
-          onPress={handleLogout}
-          disabled={loading}
-          style={loading && styles.buttonDisabled}
+          onPress={() => {
+            console.log('LOGOUT BUTTON PRESSED!');
+            handleLogout();
+          }}
+          activeOpacity={0.7}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          {loading ? (
-            <ActivityIndicator size="small" color="#EF4444" />
-          ) : (
-            <Ionicons name="log-out-outline" size={24} color="#EF4444" />
-          )}
+          <View style={{ padding: 4 }}>
+            {loading ? (
+              <ActivityIndicator size="small" color="#EF4444" />
+            ) : (
+              <Ionicons name="log-out-outline" size={24} color="#EF4444" />
+            )}
+          </View>
         </TouchableOpacity>
       </View>
 
