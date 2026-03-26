@@ -96,8 +96,16 @@ export default function Profile() {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Perfil</Text>
-        <TouchableOpacity onPress={handleLogout}>
-          <Ionicons name="log-out-outline" size={24} color="#EF4444" />
+        <TouchableOpacity 
+          onPress={handleLogout}
+          disabled={loading}
+          style={loading && styles.buttonDisabled}
+        >
+          {loading ? (
+            <ActivityIndicator size="small" color="#EF4444" />
+          ) : (
+            <Ionicons name="log-out-outline" size={24} color="#EF4444" />
+          )}
         </TouchableOpacity>
       </View>
 
@@ -419,5 +427,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#64748B',
     marginBottom: 4,
+  },
+  buttonDisabled: {
+    opacity: 0.5,
   },
 });
