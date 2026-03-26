@@ -307,11 +307,11 @@ export default function Feed() {
           </ScrollView>
         </Animated.View>
 
-        {/* Next card preview */}
+        {/* Next card preview - hidden behind current card */}
         {jobs[currentIndex + 1] && (
-          <View style={[styles.card, styles.nextCard]}>
-            <View style={styles.cardContent}>
-              <Text style={styles.jobTitle}>{jobs[currentIndex + 1].job.title}</Text>
+          <View style={[styles.card, styles.nextCard]} pointerEvents="none">
+            <View style={styles.nextCardContent}>
+              <Text style={styles.nextCardTitle}>Próxima vaga</Text>
             </View>
           </View>
         )}
@@ -412,11 +412,24 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: '#334155',
+    zIndex: 10,
   },
   nextCard: {
     top: 10,
-    opacity: 0.5,
+    opacity: 0.3,
     transform: [{ scale: 0.95 }],
+    zIndex: 1,
+  },
+  nextCardContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  nextCardTitle: {
+    fontSize: 16,
+    color: '#64748B',
+    fontWeight: '600',
   },
   likeLabel: {
     position: 'absolute',
