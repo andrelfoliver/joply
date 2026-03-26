@@ -43,57 +43,64 @@ export default function PostJobPublic() {
   });
 
   const handleSubmit = async () => {
+    console.log('=== SUBMIT CLICKED ===');
+    console.log('Company data:', companyData);
+    console.log('Job data:', jobData);
+    
     // Validate company data
     if (!companyData.name || !companyData.email) {
+      console.log('Validation failed: Missing company data');
       Alert.alert('Error', 'Please fill in company details');
       return;
     }
 
     // Validate job data
     if (!jobData.title || !jobData.location || !jobData.salary || !jobData.description) {
+      console.log('Validation failed: Missing job data');
       Alert.alert('Error', 'Please fill in all job fields');
       return;
     }
 
+    console.log('Validation passed, starting submission...');
     setLoading(true);
     try {
+      console.log('Creating company...');
       // Create company
       const companyResponse = await api.post('/companies', companyData);
       const companyId = companyResponse.data.company_id;
+      console.log('Company created:', companyId);
 
+      console.log('Creating job...');
       // Create job
       await api.post('/jobs', {
         ...jobData,
         company_id: companyId,
       });
+      console.log('Job created successfully!');
 
-      Alert.alert(
-        'Success! 🎉',
-        'Your job posting is now live on Joply. Candidates can already view it!',
-        [
-          {
-            text: 'Post Another Job',
-            onPress: () => {
-              setStep(1);
-              setCompanyData({ name: '', email: '', description: '' });
-              setJobData({
-                title: '',
-                location: '',
-                province: 'BC',
-                salary: '',
-                description: '',
-                sponsorship: true,
-                noc_code: '',
-                clb_required: 'CLB 5',
-                stream_type: 'BCPNP',
-                area: 'Healthcare',
-              });
-            },
-          },
-        ]
-      );
+      // Reset form and show success
+      setStep(1);
+      setCompanyData({ name: '', email: '', description: '' });
+      setJobData({
+        title: '',
+        location: '',
+        province: 'BC',
+        salary: '',
+        description: '',
+        sponsorship: true,
+        noc_code: '',
+        clb_required: 'CLB 5',
+        stream_type: 'BCPNP',
+        area: 'Healthcare',
+      });
+      
+      // Show success with browser alert (works better than Alert.alert on web)
+      if (typeof window !== 'undefined') {
+        window.alert('Success! 🎉\n\nYour job posting is now live on Joply. Candidates can already view it!');
+      }
     } catch (error: any) {
       console.error('Error posting job:', error);
+      console.error('Error details:', error.response?.data);
       Alert.alert('Error', error.response?.data?.detail || 'Unable to post job');
     } finally {
       setLoading(false);
