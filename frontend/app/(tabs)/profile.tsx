@@ -99,16 +99,6 @@ export default function Profile() {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Perfil</Text>
-        <TouchableOpacity 
-          onPress={() => {
-            console.log('LOGOUT BUTTON PRESSED!');
-            alert('Botão clicado! Fazendo logout...');
-            handleLogout();
-          }}
-          style={styles.logoutButton}
-        >
-          <Ionicons name="log-out-outline" size={24} color="#fff" />
-        </TouchableOpacity>
       </View>
 
       <ScrollView
@@ -302,17 +292,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
     paddingHorizontal: 24,
     paddingTop: 60,
     paddingBottom: 24,
-  },
-  logoutButton: {
-    backgroundColor: '#EF4444',
-    padding: 12,
-    borderRadius: 12,
   },
   headerTitle: {
     fontSize: 28,
