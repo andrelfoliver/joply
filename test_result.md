@@ -272,7 +272,13 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus: []
+  current_focus:
+    - "Google OAuth authentication flow"
+    - "Multi-step onboarding form"
+    - "Swipeable job feed with compatibility"
+    - "Matches list screen"
+    - "User profile screen"
+    - "Admin interface for posting jobs"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -282,3 +288,5 @@ agent_communication:
     message: "All backend APIs and frontend screens implemented. Database seeded with 5 companies and 10 jobs. Ready to test backend APIs first. Please test: 1) Auth flow (session exchange, /auth/me), 2) Company creation, 3) Job creation and listing with filters, 4) Job feed endpoint with compatibility scores, 5) Match creation and listing. Auth uses Emergent Google OAuth with session tokens stored in cookies."
   - agent: "testing"
     message: "🎉 ALL BACKEND TESTS PASSED! Comprehensive testing completed on all 15 API endpoints: ✅ Auth (session validation, /auth/me, logout) ✅ Companies (CRUD, 5 seeded companies verified) ✅ Jobs (CRUD, filters, feed with compatibility scores, 10 seeded jobs verified) ✅ User Profile (update with profile_completed flag) ✅ Matches (interested/passed creation, listing with job details) ✅ Compatibility algorithm working correctly (area:30pts + english:25pts + experience:20pts + availability:15pts + immigration:10pts). Database seeding verified. All APIs responding correctly at https://sponsor-match-18.preview.emergentagent.com/api. Backend is production-ready."
+  - agent: "testing"
+    message: "Starting comprehensive frontend testing for Joply mobile app. Will test all 6 frontend components in mobile viewport (390x844): 1) Landing page & Google auth, 2) Onboarding flow (3 steps), 3) Job feed with swipe gestures, 4) Matches screen, 5) Profile screen, 6) Admin panel. Will create test user session first, then test all flows thoroughly."
