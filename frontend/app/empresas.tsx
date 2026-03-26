@@ -15,7 +15,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
 
-const AREAS = ['Saúde', 'Construção', 'TI / Dados', 'Educação (ECE)', 'Hospitalidade', 'Engenharia', 'Outro'];
+const AREAS = ['Healthcare', 'Construction', 'IT / Tech', 'Education (ECE)', 'Hospitality', 'Engineering', 'Other'];
 const PROVINCES = ['BC', 'AB', 'ON', 'QC', 'MB', 'SK', 'NS', 'NB', 'NL', 'PE'];
 const STREAMS = ['BCPNP', 'AINP', 'OINP', 'Non-EE', 'Express Entry'];
 
@@ -45,13 +45,13 @@ export default function PostJobPublic() {
   const handleSubmit = async () => {
     // Validate company data
     if (!companyData.name || !companyData.email) {
-      Alert.alert('Erro', 'Preencha os dados da empresa');
+      Alert.alert('Error', 'Please fill in company details');
       return;
     }
 
     // Validate job data
     if (!jobData.title || !jobData.location || !jobData.salary || !jobData.description) {
-      Alert.alert('Erro', 'Preencha todos os campos da vaga');
+      Alert.alert('Error', 'Please fill in all job fields');
       return;
     }
 
@@ -68,11 +68,11 @@ export default function PostJobPublic() {
       });
 
       Alert.alert(
-        'Sucesso! 🎉',
-        'Sua vaga foi publicada com sucesso no Joply. Os candidatos já podem visualizá-la!',
+        'Success! 🎉',
+        'Your job posting is now live on Joply. Candidates can already view it!',
         [
           {
-            text: 'Postar Outra Vaga',
+            text: 'Post Another Job',
             onPress: () => {
               setStep(1);
               setCompanyData({ name: '', email: '', description: '' });
@@ -86,7 +86,7 @@ export default function PostJobPublic() {
                 noc_code: '',
                 clb_required: 'CLB 5',
                 stream_type: 'BCPNP',
-                area: 'Saúde',
+                area: 'Healthcare',
               });
             },
           },
@@ -94,7 +94,7 @@ export default function PostJobPublic() {
       );
     } catch (error: any) {
       console.error('Error posting job:', error);
-      Alert.alert('Erro', error.response?.data?.detail || 'Não foi possível publicar a vaga');
+      Alert.alert('Error', error.response?.data?.detail || 'Unable to post job');
     } finally {
       setLoading(false);
     }
@@ -107,16 +107,16 @@ export default function PostJobPublic() {
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.logo}>🇨🇦 Joply</Text>
-            <Text style={styles.tagline}>Para Empresas</Text>
+            <Text style={styles.tagline}>For Employers</Text>
           </View>
 
           {/* Hero Section */}
           <View style={styles.heroSection}>
             <Text style={styles.heroTitle}>
-              Encontre candidatos qualificados que precisam de sponsorship
+              Find qualified candidates who need sponsorship
             </Text>
             <Text style={styles.heroSubtitle}>
-              Publique sua vaga gratuitamente e conecte-se com profissionais prontos para imigrar ao Canadá
+              Post your job for free and connect with skilled professionals ready to immigrate to Canada
             </Text>
           </View>
 
@@ -127,9 +127,9 @@ export default function PostJobPublic() {
                 <Ionicons name="people" size={24} color="#6366F1" />
               </View>
               <View style={styles.benefitContent}>
-                <Text style={styles.benefitTitle}>Candidatos Qualificados</Text>
+                <Text style={styles.benefitTitle}>Qualified Candidates</Text>
                 <Text style={styles.benefitText}>
-                  Acesso a profissionais experientes buscando oportunidades com patrocínio
+                  Access experienced professionals seeking sponsorship opportunities
                 </Text>
               </View>
             </View>
@@ -139,9 +139,9 @@ export default function PostJobPublic() {
                 <Ionicons name="flash" size={24} color="#10B981" />
               </View>
               <View style={styles.benefitContent}>
-                <Text style={styles.benefitTitle}>Publicação Instantânea</Text>
+                <Text style={styles.benefitTitle}>Instant Publishing</Text>
                 <Text style={styles.benefitText}>
-                  Sua vaga fica disponível imediatamente para milhares de candidatos
+                  Your job posting goes live immediately for thousands of candidates
                 </Text>
               </View>
             </View>
@@ -151,9 +151,9 @@ export default function PostJobPublic() {
                 <Ionicons name="shield-checkmark" size={24} color="#F59E0B" />
               </View>
               <View style={styles.benefitContent}>
-                <Text style={styles.benefitTitle}>100% Gratuito</Text>
+                <Text style={styles.benefitTitle}>100% Free</Text>
                 <Text style={styles.benefitText}>
-                  Sem custos para publicar vagas e receber candidaturas
+                  No cost to post jobs and receive applications
                 </Text>
               </View>
             </View>
@@ -164,12 +164,12 @@ export default function PostJobPublic() {
             style={styles.ctaButton}
             onPress={() => setStep(2)}
           >
-            <Text style={styles.ctaButtonText}>Publicar Vaga Gratuitamente</Text>
+            <Text style={styles.ctaButtonText}>Post a Job for Free</Text>
             <Ionicons name="arrow-forward" size={20} color="#fff" />
           </TouchableOpacity>
 
           <Text style={styles.disclaimer}>
-            Ao publicar, você concorda com nossos termos de uso
+            By posting, you agree to our terms of service
           </Text>
         </ScrollView>
       </View>
@@ -190,26 +190,26 @@ export default function PostJobPublic() {
           <TouchableOpacity onPress={() => setStep(1)} style={styles.backButton}>
             <Ionicons name="arrow-back" size={24} color="#fff" />
           </TouchableOpacity>
-          <Text style={styles.formTitle}>Publicar Nova Vaga</Text>
+          <Text style={styles.formTitle}>Post New Job</Text>
         </View>
 
         {/* Company Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>📋 Dados da Empresa</Text>
+          <Text style={styles.sectionTitle}>📋 Company Details</Text>
           
-          <Text style={styles.label}>Nome da Empresa *</Text>
+          <Text style={styles.label}>Company Name *</Text>
           <TextInput
             style={styles.input}
-            placeholder="Ex: Vancouver Tech Solutions"
+            placeholder="e.g., Vancouver Tech Solutions"
             placeholderTextColor="#64748B"
             value={companyData.name}
             onChangeText={(text) => setCompanyData({ ...companyData, name: text })}
           />
 
-          <Text style={styles.label}>Email de Contato *</Text>
+          <Text style={styles.label}>Contact Email *</Text>
           <TextInput
             style={styles.input}
-            placeholder="contato@empresa.com"
+            placeholder="contact@company.com"
             placeholderTextColor="#64748B"
             keyboardType="email-address"
             autoCapitalize="none"
@@ -217,10 +217,10 @@ export default function PostJobPublic() {
             onChangeText={(text) => setCompanyData({ ...companyData, email: text })}
           />
 
-          <Text style={styles.label}>Descrição da Empresa (Opcional)</Text>
+          <Text style={styles.label}>Company Description (Optional)</Text>
           <TextInput
             style={[styles.input, styles.textArea]}
-            placeholder="Breve descrição sobre sua empresa..."
+            placeholder="Brief description about your company..."
             placeholderTextColor="#64748B"
             multiline
             numberOfLines={3}
@@ -231,27 +231,27 @@ export default function PostJobPublic() {
 
         {/* Job Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>💼 Detalhes da Vaga</Text>
+          <Text style={styles.sectionTitle}>💼 Job Details</Text>
           
-          <Text style={styles.label}>Título da Vaga *</Text>
+          <Text style={styles.label}>Job Title *</Text>
           <TextInput
             style={styles.input}
-            placeholder="Ex: Registered Nurse"
+            placeholder="e.g., Registered Nurse"
             placeholderTextColor="#64748B"
             value={jobData.title}
             onChangeText={(text) => setJobData({ ...jobData, title: text })}
           />
 
-          <Text style={styles.label}>Cidade *</Text>
+          <Text style={styles.label}>City *</Text>
           <TextInput
             style={styles.input}
-            placeholder="Ex: Vancouver"
+            placeholder="e.g., Vancouver"
             placeholderTextColor="#64748B"
             value={jobData.location}
             onChangeText={(text) => setJobData({ ...jobData, location: text })}
           />
 
-          <Text style={styles.label}>Província</Text>
+          <Text style={styles.label}>Province</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
             {PROVINCES.map((prov) => (
               <TouchableOpacity
@@ -272,16 +272,16 @@ export default function PostJobPublic() {
             ))}
           </ScrollView>
 
-          <Text style={styles.label}>Salário *</Text>
+          <Text style={styles.label}>Salary *</Text>
           <TextInput
             style={styles.input}
-            placeholder="Ex: $28/h ou $60,000/ano"
+            placeholder="e.g., $28/h or $60,000/year"
             placeholderTextColor="#64748B"
             value={jobData.salary}
             onChangeText={(text) => setJobData({ ...jobData, salary: text })}
           />
 
-          <Text style={styles.label}>Área</Text>
+          <Text style={styles.label}>Industry</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
             {AREAS.map((area) => (
               <TouchableOpacity
@@ -302,10 +302,10 @@ export default function PostJobPublic() {
             ))}
           </ScrollView>
 
-          <Text style={styles.label}>Descrição da Vaga *</Text>
+          <Text style={styles.label}>Job Description *</Text>
           <TextInput
             style={[styles.input, styles.textAreaLarge]}
-            placeholder="Descreva as responsabilidades, requisitos e benefícios da vaga..."
+            placeholder="Describe responsibilities, requirements and benefits..."
             placeholderTextColor="#64748B"
             multiline
             numberOfLines={6}
@@ -316,11 +316,11 @@ export default function PostJobPublic() {
 
         {/* Immigration Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>🇨🇦 Informações de Imigração</Text>
+          <Text style={styles.sectionTitle}>🇨🇦 Immigration Information</Text>
           
           <View style={styles.switchRow}>
             <View>
-              <Text style={styles.switchLabel}>Oferece Patrocínio (Sponsorship)</Text>
+              <Text style={styles.switchLabel}>Offers Sponsorship</Text>
               <Text style={styles.switchSubtext}>LMIA, Provincial Nominee, etc.</Text>
             </View>
             <Switch
@@ -333,16 +333,16 @@ export default function PostJobPublic() {
 
           {jobData.sponsorship && (
             <>
-              <Text style={styles.label}>NOC Code (Opcional)</Text>
+              <Text style={styles.label}>NOC Code (Optional)</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Ex: 31301"
+                placeholder="e.g., 31301"
                 placeholderTextColor="#64748B"
                 value={jobData.noc_code}
                 onChangeText={(text) => setJobData({ ...jobData, noc_code: text })}
               />
 
-              <Text style={styles.label}>Nível de Inglês Requerido</Text>
+              <Text style={styles.label}>Required English Level</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
                 {['CLB 4', 'CLB 5', 'CLB 6', 'CLB 7', 'CLB 8', 'CLB 9'].map((clb) => (
                   <TouchableOpacity
@@ -363,7 +363,7 @@ export default function PostJobPublic() {
                 ))}
               </ScrollView>
 
-              <Text style={styles.label}>Tipo de Stream</Text>
+              <Text style={styles.label}>Stream Type</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
                 {STREAMS.map((stream) => (
                   <TouchableOpacity
@@ -397,7 +397,7 @@ export default function PostJobPublic() {
           ) : (
             <>
               <Ionicons name="checkmark-circle" size={20} color="#fff" />
-              <Text style={styles.submitButtonText}>Publicar Vaga</Text>
+              <Text style={styles.submitButtonText}>Publish Job</Text>
             </>
           )}
         </TouchableOpacity>
