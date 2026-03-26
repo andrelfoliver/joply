@@ -244,6 +244,17 @@ export default function Profile() {
             <Ionicons name="create-outline" size={20} color="#6366F1" />
             <Text style={styles.actionButtonText}>Editar Perfil</Text>
           </TouchableOpacity>
+          
+          <TouchableOpacity
+            style={styles.logoutActionButton}
+            onPress={() => {
+              console.log('LOGOUT BUTTON PRESSED FROM SCREEN!');
+              handleLogout();
+            }}
+          >
+            <Ionicons name="log-out-outline" size={20} color="#EF4444" />
+            <Text style={styles.logoutActionButtonText}>Sair da Conta</Text>
+          </TouchableOpacity>
         </View>
 
         {/* App Info */}
@@ -424,6 +435,23 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#6366F1',
+    marginLeft: 8,
+  },
+  logoutActionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#1E293B',
+    borderWidth: 1,
+    borderColor: '#EF4444',
+    borderRadius: 12,
+    padding: 16,
+    marginTop: 12,
+  },
+  logoutActionButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#EF4444',
     marginLeft: 8,
   },
   footer: {
