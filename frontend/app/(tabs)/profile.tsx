@@ -102,18 +102,12 @@ export default function Profile() {
         <TouchableOpacity 
           onPress={() => {
             console.log('LOGOUT BUTTON PRESSED!');
+            alert('Botão clicado! Fazendo logout...');
             handleLogout();
           }}
-          activeOpacity={0.7}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          style={styles.logoutButton}
         >
-          <View style={{ padding: 4 }}>
-            {loading ? (
-              <ActivityIndicator size="small" color="#EF4444" />
-            ) : (
-              <Ionicons name="log-out-outline" size={24} color="#EF4444" />
-            )}
-          </View>
+          <Ionicons name="log-out-outline" size={24} color="#fff" />
         </TouchableOpacity>
       </View>
 
@@ -303,6 +297,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingTop: 60,
     paddingBottom: 24,
+  },
+  logoutButton: {
+    backgroundColor: '#EF4444',
+    padding: 12,
+    borderRadius: 12,
   },
   headerTitle: {
     fontSize: 28,
