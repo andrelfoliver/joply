@@ -36,16 +36,19 @@ export default function Profile() {
   };
 
   const handleLogout = async () => {
+    console.log('=== LOGOUT CLICKED ===');
     try {
       setLoading(true);
+      console.log('Calling logout API...');
       await api.post('/auth/logout');
+      console.log('Logout API success');
       logout();
-      // Clear any cached data
       setUser(null);
-      // Navigate to home
+      console.log('Navigating to home...');
       router.replace('/');
+      console.log('Navigation complete');
     } catch (error) {
-      console.error('Error logging out:', error);
+      console.error('Logout error:', error);
       // Even if API fails, logout locally
       logout();
       setUser(null);
