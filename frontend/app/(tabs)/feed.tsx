@@ -52,19 +52,6 @@ interface JobWithScore {
   compatibility_score: number;
 }
 
-// Map areas to professional images
-const getJobImage = (area: string) => {
-  const imageMap: { [key: string]: string } = {
-    'Saúde': 'https://images.pexels.com/photos/5722166/pexels-photo-5722166.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
-    'Construção': 'https://images.pexels.com/photos/8159/pexels-photo.jpg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
-    'TI / Dados': 'https://images.unsplash.com/photo-1551434678-e076c223a692?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzV8MHwxfHNlYXJjaHw0fHxzb2Z0d2FyZSUyMGRldmVsb3BlcnxlbnwwfHx8fDE3NzQ1MjYwMDZ8MA&ixlib=rb-4.1.0&q=85',
-    'Educação (ECE)': 'https://images.pexels.com/photos/3727513/pexels-photo-3727513.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
-    'Hospitalidade': 'https://images.pexels.com/photos/3727513/pexels-photo-3727513.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
-    'Engenharia': 'https://images.pexels.com/photos/8159/pexels-photo.jpg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
-  };
-  return imageMap[area] || 'https://images.pexels.com/photos/3727513/pexels-photo-3727513.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940';
-};
-
 export default function Feed() {
   const { user } = useAuthStore();
   const [jobs, setJobs] = useState<JobWithScore[]>([]);
