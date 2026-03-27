@@ -285,7 +285,13 @@ export default function Feed() {
             </Text>
           </View>
 
-          <ScrollView style={styles.cardContent} showsVerticalScrollIndicator={false}>
+          <ScrollView 
+            style={styles.cardContent}
+            showsVerticalScrollIndicator={false}
+            scrollEnabled={true}
+            nestedScrollEnabled={true}
+            contentContainerStyle={styles.scrollContentContainer}
+          >
             {currentJob.job.sponsorship && (
               <View style={styles.sponsorshipBadge}>
                 <Ionicons name="checkmark-circle" size={16} color="#10B981" />
@@ -538,8 +544,13 @@ const styles = StyleSheet.create({
   },
   cardContent: {
     flex: 1,
-    padding: 24,
+    paddingHorizontal: 24,
     paddingTop: 80,
+    paddingBottom: 20,
+  },
+  scrollContentContainer: {
+    flexGrow: 1,
+    paddingBottom: 40,
   },
   sponsorshipBadge: {
     flexDirection: 'row',
